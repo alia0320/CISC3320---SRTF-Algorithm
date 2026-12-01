@@ -31,7 +31,8 @@ public class Main {
         System.out.printf("%-15s %-15s %-15s %-15s %-15s %-15s %-15s%n", "PID", "Burst", "Arrival", "Completion", "Turnaround", "Waiting", "Response");
 
         
-        while (filein.hasNext() || !readyQueue.isEmpty()) {
+        while (filein.hasNext() || !readyQueue.isEmpty() || processingTask != null) {
+
             // does not allow the upcoming process to enqueue if its arrival is below the current program's timer
             if (upcomingProcess.getArrival() == timer && filein.hasNext()) {
                 readyQueue.put(upcomingProcess);
@@ -43,8 +44,12 @@ public class Main {
             }
 
             if (!readyQueue.isEmpty() && processingTask.getCurrentBurst() > readyQueue.peek().getCurrentBurst()) {
+                readyQueue.put(processingTask);
                 processingTask = readyQueue.runNextProcess();
             }
+
+            // System.out.println("processing task rn: " + processingTask);
+            // System.out.println("queue rn: " + readyQueue);
 
 
             // to avoid touching the response time when there was already a response
